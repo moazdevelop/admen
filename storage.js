@@ -20,7 +20,12 @@ async function addPostToDB(post) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readwrite");
-    tx.objectStore(STORE_NAME).add({ ...post, createdAt: Date.now() });
+    tx.objectStore(STORE_NAME).add({
+      ...post,
+      pinned: Boolean(post.pinned),
+      pinnedAt: post.pinned ? Date.now() : null,
+      createdAt: Date.now()
+    });
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
@@ -31,8 +36,46 @@ async function getAllPostsFromDB() {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readonly");
     const req = tx.objectStore(STORE_NAME).getAll();
-    req.onsuccess = () => resolve(req.result.reverse());
+    req.onsuccess = () => {
+      const posts = req.result || [];
+      posts.sort((a, b) => {
+        const aPinned = Boolean(a.pinned);
+        const bPinned = Boolean(b.pinned);
+        if (aPinned !== bPinned) return bPinned - aPinned;
+        if (aPinned && bPinned) return (b.pinnedAt || 0) - (a.pinnedAt || 0);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+      resolve(posts);
+    };
     req.onerror = () => reject(req.error);
+  });
+}
+
+async function togglePinPostInDB(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    const getReq = store.get(id);
+
+    getReq.onsuccess = () => {
+      const post = getReq.result;
+      if (!post) {
+        resolve(null);
+        return;
+      }
+      const nextPinned = !Boolean(post.pinned);
+      const updated = {
+        ...post,
+        pinned: nextPinned,
+        pinnedAt: nextPinned ? Date.now() : null
+      };
+      store.put(updated);
+      tx.oncomplete = () => resolve(updated);
+    };
+
+    getReq.onerror = () => reject(getReq.error);
+    tx.onerror = () => reject(tx.error);
   });
 }
 

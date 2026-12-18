@@ -1,3 +1,7 @@
+
+
+تصدير
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -118,6 +122,22 @@
       text-decoration: none;
     }
 
+    .pinned-card {
+      border: 2px solid #eab308 !important;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.2) !important;
+    }
+
+    .pin-badge-home {
+      display: inline-block;
+      background: #eab308;
+      color: #111827;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
     #hadith-section {
       grid-column: 1 / -1;
       width: 100%;
@@ -167,19 +187,24 @@
         <div class="home-menu-sep"></div>
         <div class="home-menu-section">
           <span class="home-menu-label">صفحات الموقع</span>
-          <a href="index.html">الصفحة الرئيسية </a>
-         
+          <a href="index.html">الصفحة الرئيسية (index.html)</a>
+          <a href="index.html#about">من نحن (About)</a>
+          <a href="index.html#serves">الخدمات (Serves)</a>
+          <a href="admin.html">لوحة الأدمن (admin.html)</a>
         </div>
       </div>
     </div>
-    <a href="http://www.youtube.com/@mexmoaz" target="_blank" class="channel-link"> channel</a>
 
-    
+    <h2>صلي علي الحبيب قبل ما تبدأ</h2>
   </header>
 
   <label for="vedeos">احاديث شريفة</label>
   <div class="box">
-  
+    <div id="vidios">
+      <!-- الفيديوهات والصور المضافة من الأدمن ستظهر هنا في الجزء العلوي -->
+      <span id="static-videos-start" style="display:none;"></span>
+
+      <hr id="hadith-section">
 
       <div class="box4">
         <h3>حديث شريف</h3>
@@ -189,21 +214,11 @@
         <h3>حديث شريف</h3>
         <p>عن عبد الله بن مسعود، قال: قال رسول الله ﷺ: «عليكم بالصدق، فإنَّ الصِّدْقَ يَهْدِي إلى البِرِّ، وإنَّ البِرَّ يَهْدِي إلى الجَنَّةِ، وما يزال الرجل يصدق ويتحرى الصدق حتى يكتب عند الله صِدِّيقًا. وإياكم والكذب، فإنَّ الكَذِبَ يَهْدِي إلى الفُجُورِ، وإنَّ الفُجُورَ يَهْدِي إلى النَّارِ، وما يزال الرَّجُلَ يَكْذِبُ ويتحرى الكذب حتَّى يُكْتَبَ عِنْدَ اللَّهِ كَذَّابًا.» متفق عليه</p>
       </div>
-        <div id="vidios">
-      <!-- الفيديوهات والصور المضافة من الأدمن ستظهر هنا في الجزء العلوي -->
-      <span id="static-videos-start" style="display:none;"></span>
-
-      <hr id="hadith-section">
 
       <!-- أي أحاديث أو مقالات تضاف من الأدمن ستنزل هنا تحت قسم الأحاديث -->
       <span id="dynamic-hadith-anchor" style="display:none;"></span>
     </div>
   </div>
-<footer>
-    <h4>development by Moaz hasan</h4>
-    <a href="https://whatsapp.com/channel/0029VbEXBieBPzjSD7mxHL3M" target="_blank">Join our WhatsApp channel</a>
-    <p>&copy; 2027 Mexmoaz. All rights reserved.</p>
-</footer>
 
   <script>
     if (localStorage.getItem('site-theme') === 'dark' || localStorage.getItem('theme') === 'dark') {
@@ -254,10 +269,17 @@
       const hadithAnchor = document.getElementById("dynamic-hadith-anchor");
       const posts = await getAllPostsFromDB();
 
-      posts.forEach((post) => {
+      posts.slice().reverse().forEach((post) => {
         const isArticle = post.type === "article";
         const card = document.createElement("div");
         card.className = isArticle ? "box4" : "box1";
+        if (post.pinned) {
+          card.classList.add("pinned-card");
+          const pinBadge = document.createElement("span");
+          pinBadge.className = "pin-badge-home";
+          pinBadge.textContent = "📌 منشور مثبّت";
+          card.appendChild(pinBadge);
+        }
 
         if (isArticle) {
           const h3 = document.createElement("h3");
